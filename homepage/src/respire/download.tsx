@@ -10,9 +10,9 @@ type Release={tag_name:string;published_at:string;assets:{name:string;size:numbe
 type UaHints={architecture?:string;bitness?:string};
 type Asset={os:Os;arch:Arch;file:string;kind:Kind};
 
-// Releases must be pinned: `releases/latest` still resolves to the stable
-// v0.2.56 tag, which predates both installers. See CLIENT_RELEASE_TAG.
-const RELEASE_API=`https://api.github.com/repos/risense-ai/respire-client2/releases/tags/${CLIENT_RELEASE_TAG}`;
+// Releases must be pinned: the monorepo hosts runtime, CLI and desktop
+// releases under component-prefixed tags (client2-v*). See CLIENT_RELEASE_TAG.
+const RELEASE_API=`https://api.github.com/repos/risense-ai/respire/releases/tags/${CLIENT_RELEASE_TAG}`;
 // Installer entries come first so the recommended build prefers them.
 const ASSETS:Asset[]=[
   {os:'darwin',arch:'arm64',file:'respire-darwin-arm64.dmg',kind:'installer'},
@@ -188,6 +188,6 @@ export default function DownloadApp({initialLang}:{initialLang?:Lang}={}){
         </aside>
       </section>
     </main>
-    <footer className="site-footer download-footer"><Mark small/><span>{t('Local first. Yours to keep.','本地优先，始终属于你。')}</span><div><a href={CLIENT_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub · respire-client2</a><a href={docsUrl(lang,'/')} target="_blank" rel="noopener noreferrer">{t('Documentation','文档')}</a><span>© 2026 Respire</span></div></footer>
+    <footer className="site-footer download-footer"><Mark small/><span>{t('Local first. Yours to keep.','本地优先，始终属于你。')}</span><div><a href={CLIENT_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub · risense-ai/respire</a><a href={docsUrl(lang,'/')} target="_blank" rel="noopener noreferrer">{t('Documentation','文档')}</a><span>© 2026 Respire</span></div></footer>
   </div>;
 }

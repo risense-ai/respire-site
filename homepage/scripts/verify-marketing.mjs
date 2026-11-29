@@ -97,8 +97,8 @@ try{
   // are independent of the machine running them.
   const dlAssets=['respire-darwin-arm64.dmg','respire-darwin-arm64.zip','respire-darwin-amd64.zip','respire-windows-amd64-setup.exe','respire-windows-amd64.exe','respire-windows-arm64-setup.exe','respire-windows-arm64.exe','respire-linux-amd64.tar.gz','respire-linux-arm64.tar.gz'];
   const pinnedTag=/CLIENT_RELEASE_TAG='([^']+)'/.exec(readFileSync(new URL('../src/destinations.ts',import.meta.url),'utf8'))?.[1];
-  assert.ok(/^v\d+\.\d+\.\d+/.test(pinnedTag||''),'CLIENT_RELEASE_TAG must be a concrete version tag');
-  const assetBase=`https://github.com/risense-ai/respire-client2/releases/download/${pinnedTag}/`;
+  assert.ok(/^client2-v\d+\.\d+\.\d+/.test(pinnedTag||''),'CLIENT_RELEASE_TAG must be a concrete client2 version tag');
+  const assetBase=`https://github.com/risense-ai/respire/releases/download/${pinnedTag}/`;
   const dl=await context.newPage();
   dl.on('pageerror',e=>errors.push(e.message));
   await dl.goto(origin+base+'download/');
@@ -109,7 +109,7 @@ try{
   assert.equal(await dl.locator('[data-prerelease-note]').count(),1);
   for(const asset of dlAssets)assert.equal(await dl.locator(`[data-download-grid] [data-download-link][data-asset="${asset}"]`).getAttribute('href'),assetBase+asset);
   assert.equal(await dl.locator('[data-download-grid] .download-card[data-kind="installer"]').count(),3,'Windows amd64/arm64 setup and the Apple silicon DMG must be labelled installers');
-  assert.equal(await dl.locator('[data-release-link]').getAttribute('href'),`https://github.com/risense-ai/respire-client2/releases/tag/${pinnedTag}`);
+  assert.equal(await dl.locator('[data-release-link]').getAttribute('href'),`https://github.com/risense-ai/respire/releases/tag/${pinnedTag}`);
   assert.equal(await dl.locator('[data-auto-countdown]').count(),0,'automated browsers must not trigger the countdown download');
   await dl.goto(origin+base+'download/?os=linux&arch=amd64');
   await dl.getByRole('heading',{level:1}).waitFor();
