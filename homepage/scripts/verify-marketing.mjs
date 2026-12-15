@@ -93,59 +93,57 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
   await page.locator('[data-memory-body] [data-gpu-status="ready"]').waitFor();
   await page.waitForFunction(()=>document.querySelector('.memory-narrative')?.dataset.threadProgress==='1.000');
-  // Desktop client download page. ?os=&arch= pins detection so the checks
-  // are independent of the machine running them.
-  const dlAssets=['respire-darwin-arm64.dmg','respire-darwin-arm64.zip','respire-darwin-amd64.zip','respire-windows-amd64-setup.exe','respire-windows-amd64.exe','respire-windows-arm64-setup.exe','respire-windows-arm64.exe','respire-linux-amd64.tar.gz','respire-linux-arm64.tar.gz'];
-  const pinnedTag=/CLIENT_RELEASE_TAG='([^']+)'/.exec(readFileSync(new URL('../src/destinations.ts',import.meta.url),'utf8'))?.[1];
-  assert.ok(/^client2-v\d+\.\d+\.\d+/.test(pinnedTag||''),'CLIENT_RELEASE_TAG must be a concrete client2 version tag');
-  const assetBase=`https://github.com/risense-ai/respire/releases/download/${pinnedTag}/`;
+  // Desktop client download page. ?os= pins OS detection so checks are independent of the runner.
+  for(const bin of ['Respire-Setup.exe','Respire-Installer.dmg','respire-installer-linux-amd64','respire-installer-linux-arm64']){
+    const res=await context.request.get(origin+base+'install/'+bin);
+    assert.equal(res.status(),200,`${bin} must be served at /install/`);
+    assert.doesNotMatch(res.headers()['content-type']||'',/text\/html/i,`${bin} must not fall back to HTML`);
+    const body=await res.body();
+    assert.ok(body.length>100000,`${bin} must be a real installer binary`);
+  }
+  const manifest=JSON.parse(readFileSync(resolve(dist,'releases/latest.json'),'utf8'));
   const dl=await context.newPage();
   dl.on('pageerror',e=>errors.push(e.message));
-  await dl.goto(origin+base+'download/');
+  await dl.goto(origin+base+'download/?os=windows');
   await dl.getByRole('heading',{level:1}).waitFor();
   assert.match(await dl.locator('h1').innerText(),/Download Respire/);
   assert.equal(await dl.locator('html').getAttribute('lang'),'en');
-  assert.equal(await dl.locator('[data-download-grid] .download-group').count(),3);
-  assert.equal(await dl.locator('[data-prerelease-note]').count(),1);
-  for(const asset of dlAssets)assert.equal(await dl.locator(`[data-download-grid] [data-download-link][data-asset="${asset}"]`).getAttribute('href'),assetBase+asset);
-  assert.equal(await dl.locator('[data-download-grid] .download-card[data-kind="installer"]').count(),3,'Windows amd64/arm64 setup and the Apple silicon DMG must be labelled installers');
-  assert.equal(await dl.locator('[data-release-link]').getAttribute('href'),`https://github.com/risense-ai/respire/releases/tag/${pinnedTag}`);
-  assert.equal(await dl.locator('[data-auto-countdown]').count(),0,'automated browsers must not trigger the countdown download');
-  await dl.goto(origin+base+'download/?os=linux&arch=amd64');
+  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-bootstrap-asset'),'Respire-Setup.exe');
+  assert.equal(await dl.locator('[data-download-recommend] [data-bootstrap-link]').getAttribute('href'),base+'install/Respire-Setup.exe');
+  assert.equal(await dl.locator('[data-cli-command]').innerText(),'irm https://rsrs.rs/install.ps1 | iex');
+  if(screenshots)await dl.screenshot({path:resolve(screenshots,'download-en.png'),fullPage:true});
+
+  await dl.goto(origin+base+'download/?os=darwin');
   await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-linux-amd64.tar.gz');
-  assert.equal(await dl.locator('[data-os="linux"]').getAttribute('data-recommended-group'),'');
-  assert.equal(await dl.locator('[data-download-grid] [data-download-link][data-asset="respire-linux-amd64.tar.gz"][data-recommended]').count(),1);
-  await dl.goto(origin+base+'download/?os=windows&arch=arm64');
+  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-bootstrap-asset'),'Respire-Installer.dmg');
+  assert.equal(await dl.locator('[data-cli-command]').innerText(),'curl -fsSL https://rsrs.rs/install.sh | sh');
+
+  await dl.goto(origin+base+'download/?os=linux');
   await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-windows-arm64-setup.exe');
-  await dl.goto(origin+base+'download/?os=windows&arch=amd64');
+  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-bootstrap-asset'),'respire-installer-linux-amd64');
+  await dl.goto(origin+base+'download/?os=linux&arch=arm64');
   await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-windows-amd64-setup.exe');
-  await dl.goto(origin+base+'download/?os=darwin&arch=arm64');
-  await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-darwin-arm64.dmg');
-  await dl.goto(origin+base+'download/?os=darwin&arch=amd64');
-  await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-darwin-amd64.zip','Intel Macs have no DMG and must fall back to the ZIP');
-  await dl.goto(origin+base+'download/?os=darwin&arch=none');
-  await dl.getByRole('heading',{level:1}).waitFor();
-  assert.equal(await dl.locator('[data-download-recommend]').count(),0,'unknown architecture must not auto-pick a build');
-  assert.equal(await dl.locator('[data-arch-hint]').count(),1);
-  assert.equal(await dl.locator('[data-os="darwin"]').getAttribute('data-recommended-group'),'');
-  assert.equal(await dl.locator('[data-download-grid] .download-card[data-suggested]').count(),3);
+  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-bootstrap-asset'),'respire-installer-linux-arm64');
+
+  await dl.locator('[data-offline-downloads] summary').click();
+  await dl.locator('[data-download-grid] [data-target="darwin-arm64"]').waitFor();
+  const sampleUrl=manifest.targets['darwin-arm64'].url;
+  const mirrorPrefix=manifest.mirrors[0].prefix;
+  assert.equal(await dl.locator('[data-download-grid] [data-target="darwin-arm64"]').getAttribute('href'),sampleUrl);
   await dl.locator('[data-mirror-toggle]').click();
-  assert.equal(await dl.locator('[data-download-grid] [data-download-link][data-asset="respire-darwin-arm64.dmg"]').getAttribute('href'),'https://gh-proxy.com/'+assetBase+'respire-darwin-arm64.dmg');
+  assert.equal(await dl.locator('[data-download-grid] [data-target="darwin-arm64"]').getAttribute('href'),mirrorPrefix+sampleUrl);
   await dl.locator('[data-mirror-toggle]').click();
-  assert.equal(await dl.locator('[data-download-grid] [data-download-link][data-asset="respire-darwin-arm64.dmg"]').getAttribute('href'),assetBase+'respire-darwin-arm64.dmg');
-  await dl.goto(origin+base+'zh/download/?os=linux&arch=amd64');
+  assert.equal(await dl.locator('[data-download-grid] [data-target="darwin-arm64"]').getAttribute('href'),sampleUrl);
+
+  await dl.goto(origin+base+'zh/download/?os=windows');
   await dl.getByRole('heading',{level:1}).waitFor();
   assert.equal(await dl.locator('html').getAttribute('lang'),'zh-CN');
   assert.match(await dl.locator('h1').innerText(),/下载 Respire/);
-  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-recommended-asset'),'respire-linux-amd64.tar.gz');
+  assert.equal(await dl.locator('[data-download-recommend]').getAttribute('data-bootstrap-asset'),'Respire-Setup.exe');
   assert.equal(await dl.getByRole('link',{name:'返回首页',exact:true}).getAttribute('href'),base);
+  if(screenshots)await dl.screenshot({path:resolve(screenshots,'download-zh.png'),fullPage:true});
   await dl.setViewportSize({width:390,height:844});
   assert.ok(await dl.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({passed:true,base,gpu_status:gpuStatus,checks:['exact public build provenance','English rendering','production links','installation','plugin guides','download nav link','no demo notices','animation pause/resume','FAQ','Chinese URL and reload','mobile overflow/menu','reduced motion','download page en/zh rendering','download platform detection','download asset links and mirror toggle','no page errors']}));
+  console.log(JSON.stringify({passed:true,base,gpu_status:gpuStatus,checks:['exact public build provenance','English rendering','production links','installation','plugin guides','download nav link','no demo notices','animation pause/resume','FAQ','Chinese URL and reload','mobile overflow/menu','reduced motion','download page en/zh rendering','OS-only bootstrapper CTA','CLI one-liner','collapsible offline packages and mirror toggle','no page errors']}));
 }finally{await browser.close();await new Promise(r=>server.close(r));}
