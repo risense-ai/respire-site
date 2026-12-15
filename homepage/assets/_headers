@@ -17,3 +17,12 @@
 
 /zh/download/
   Cache-Control: no-cache
+
+/releases/latest.json
+  Cache-Control: no-cache
+
+/install.sh
+  Cache-Control: no-cache
+
+/install.ps1
+  Cache-Control: no-cache

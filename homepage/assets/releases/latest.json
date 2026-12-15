@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "channel": "dev",
+  "version": "2.0.0-dev.32",
+  "tag": "client2-v2.0.0-dev.32",
+  "publishedAt": "2026-11-29T15:19:30Z",
+  "mirrors": [
+    {
+      "id": "ghfast",
+      "prefix": "https://ghfast.top/"
+    },
+    {
+      "id": "gh-proxy",
+      "prefix": "https://gh-proxy.com/"
+    },
+    {
+      "id": "ghproxy-net",
+      "prefix": "https://ghproxy.net/"
+    }
+  ],
+  "targets": {
+    "darwin-amd64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-darwin-amd64.zip",
+      "sha256": "b5438f7e93738bca2bb2efab92796158de397e4ef083957bda2bbd1b96453fcf",
+      "size": 13031209,
+      "kind": "zip"
+    },
+    "darwin-arm64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-darwin-arm64.zip",
+      "sha256": "83af8dbff293750564ea5d56de040d2711e378a6a28f3160ac7b643848774f09",
+      "size": 12519281,
+      "kind": "zip"
+    },
+    "linux-amd64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-linux-amd64.tar.gz",
+      "sha256": "db546c333b3f9cbeb6f22142cd1541432404f66ffba31ec54ada3bbe1c524075",
+      "size": 12345856,
+      "kind": "tar.gz"
+    },
+    "linux-arm64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-linux-arm64.tar.gz",
+      "sha256": "81f928dbc92d71c75b47458453ba1580a0081a329d4b5bea99d0b5cab042142b",
+      "size": 11804415,
+      "kind": "tar.gz"
+    },
+    "windows-amd64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-windows-amd64.exe",
+      "sha256": "cbf8020de8fa3551c722cfce60961b28812c603cc775ee88d8a6e0eb02f8fdea",
+      "size": 22311936,
+      "kind": "exe"
+    },
+    "windows-arm64": {
+      "url": "https://github.com/risense-ai/respire/releases/download/client2-v2.0.0-dev.32/respire-windows-arm64.exe",
+      "sha256": "22be174e76c7795aa3a2ad1c87ae0f5fdc1da2a9150b44442c888f6f72c572fb",
+      "size": 20974592,
+      "kind": "exe"
+    }
+  }
+}
