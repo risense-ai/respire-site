@@ -4,10 +4,14 @@ export const ADMIN_URL=import.meta.env.VITE_ADMIN_URL || 'https://admin.rsrs.rs'
 const DOCS_ORIGIN=(import.meta.env.VITE_DOCS_URL || 'https://docs.rsrs.rs').replace(/\/+$/,'');
 export const DOCS_URL=DOCS_ORIGIN;
 export const docsUrl=(lang:'en'|'zh',path:string)=>`${DOCS_ORIGIN}${lang==='zh'?'/zh':''}${path.startsWith('/')?path:`/${path}`}`;
-export const CLIENT_REPO_URL='https://github.com/risense-ai/respire-client2';
+export const CLIENT_REPO_URL='https://github.com/risense-ai/respire';
 export const CLIENT_RELEASES_URL=`${CLIENT_REPO_URL}/releases`;
-export const CLIENT_ASSET_MIRROR='https://gh-proxy.com/';
-export const clientAssetUrl=(asset:string,mirror:boolean=false)=>`${mirror?CLIENT_ASSET_MIRROR:''}${CLIENT_REPO_URL}/releases/latest/download/${asset}`;
+export const RELEASES_MANIFEST_URL=`${SITE_BASE}releases/latest.json`;
+export const INSTALL_SH_URL=`${SITE_BASE}install.sh`;
+export const INSTALL_PS1_URL=`${SITE_BASE}install.ps1`;
+export const DEFAULT_MIRROR_PREFIX='https://gh-proxy.com/';
+export const bootstrapInstallerUrl=(file:string)=>`${SITE_BASE}install/${file}`;
+export const applyMirrorPrefix=(url:string,mirrorPrefix:string=DEFAULT_MIRROR_PREFIX)=>`${mirrorPrefix}${url}`;
 export const downloadUrl=(lang:'en'|'zh')=>`${SITE_BASE}${lang==='zh'?'zh/':''}download/`;
 export const SCULPTURE_URL=`${SITE_BASE}memory-fiber-sculpture.png`;
 export const MEMORY_CLOUD_URL=`${SITE_BASE}memory-cloud.bin`;
